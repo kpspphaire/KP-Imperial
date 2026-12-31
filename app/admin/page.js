@@ -41,8 +41,8 @@ export default function AdminPage() {
     <>
     <nav className={styles.bar} aria-label="Admin shortcuts">
       <div className="wrap">
-        <Link href="/admin" aria-label="KP Spphaire admin">
-          <img src="/kp-spphaire-navy.png" alt="KP Spphaire" width="768" height="170" />
+        <Link href="/admin" aria-label="KP Imperial admin">
+          <img src="/kp-imperial-navy.png" alt="KP Imperial" width="768" height="191" />
         </Link>
         <Link className={styles.back} href="/">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -95,7 +95,7 @@ export default function AdminPage() {
   const sidebar = (
     <nav className={styles.sidebar} aria-label="Admin navigation">
       <div className={styles.brand}>
-        <img src="/kp-spphaire-white.png" alt="KP Spphaire" width="768" height="170" />
+        <img src="/kp-imperial-white.png" alt="KP Imperial" width="768" height="191" />
         <button type="button" className={styles.close} aria-label="Close menu" onClick={() => drawer.current.close()}>×</button>
       </div>
       <div className={styles.tabs}>
@@ -132,7 +132,7 @@ export default function AdminPage() {
       <aside className={styles.rail}>{sidebar}</aside>
       <div className={styles.mobile}>
         <button type="button" aria-label="Open admin menu" aria-haspopup="dialog" onClick={() => drawer.current.showModal()}>☰</button>
-        <img src="/kp-spphaire-navy.png" alt="KP Spphaire" width="155" height="34" />
+        <img src="/kp-imperial-navy.png" alt="KP Imperial" width="155" height="39" />
       </div>
       <dialog ref={drawer} className={styles.drawer} aria-label="Admin menu"
         onClick={e => { if (e.target === e.currentTarget) drawer.current.close(); }}>

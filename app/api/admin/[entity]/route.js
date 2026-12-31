@@ -53,7 +53,7 @@ async function saveRecord(req, { params }) {
   }
   if (m === M.properties) {
     if (!d.title) return Response.json({ error: 'Title is required' }, { status: 400 });
-    d.propertyId ||= 'KPSP-' + Date.now().toString(36).toUpperCase();
+    d.propertyId ||= 'KPI-' + Date.now().toString(36).toUpperCase();
     d.slug = (d.slug || `${d.title} ${d.propertyId}`).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     d.status ||= 'Draft';
     if (await m.exists({ _id: { $ne: _id }, $or: [{ slug: d.slug }, { propertyId: d.propertyId }] }))

@@ -1,1 +1,2 @@
-export default () => ({ rules: { userAgent: '*', disallow: '/admin' }, sitemap: process.env.SITE_URL + '/sitemap.xml' });
+import { siteUrl } from '@/lib/siteUrl';
+export default () => ({ rules: { userAgent: '*', disallow: '/admin' }, sitemap: siteUrl + '/sitemap.xml' });

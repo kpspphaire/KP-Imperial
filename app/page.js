@@ -5,6 +5,7 @@ import Questions from '@/components/Questions';
 import ContactSection from '@/components/ContactSection';
 import HomeHero from '@/components/home';
 import Card from '@/components/Card';
+export const metadata = { alternates: { canonical: '/' } };
 export default async function Home() {
   const c = await getContent();
   let list = [];
