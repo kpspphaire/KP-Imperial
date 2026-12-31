@@ -30,39 +30,4 @@ export async function GET() {
   return Response.json({ email: admin.email }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
-export async function PUT(req) {
-  const admin = await currentAdmin();
-  if (!admin) return deny();
-  if (Date.now() < until) return limited();
-  const { email, currentPassword, password = '', confirmPassword = '' } = await req.json();
-  if (typeof currentPassword !== 'string' || !currentPassword) return error('Enter your current password.');
-  const account = await Admin.findById(admin._id).select('hash').lean();
-  if (!account || !(await bcrypt.compare(currentPassword, account.hash))) {
-    return wrongPassword('Current password is incorrect.');
-  }
-  fails = 0;
-  if (typeof email !== 'string' || email.trim().length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-    return error('Enter a valid login email.');
-  }
-  if (typeof password !== 'string' || password !== confirmPassword) return error('New passwords do not match.');
-  const changes = {};
-  if (email.trim() !== admin.email) changes.email = email.trim();
-  if (password) {
-    if (password.length < 8 || !password.trim() || Buffer.byteLength(password) > 72) {
-      return error('Use at least 8 characters and no more than 72 bytes.');
-    }
-    if (await bcrypt.compare(password, account.hash)) return error('Choose a different new password.');
-    changes.hash = await bcrypt.hash(password, 12);
-  }
-  if (!Object.keys(changes).length) return error('Change your email or enter a new password.');
-  const updated = await Admin.findOneAndUpdate(
-    { _id: admin._id, __v: admin.__v ?? 0 },
-    { $set: changes, $inc: { __v: 1 } },
-    { new: true }
-  );
-  if (!updated) return error('Account changed. Please sign in again.', 409);
-  await login(updated);
-  return Response.json({ ok: true, email: updated.email });
-}
-
 export async function DELETE() { await logout(); return Response.json({ ok: true }); }

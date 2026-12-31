@@ -1,16 +1,15 @@
 'use client';
 import { videoList } from '@/lib/video';
 import VideoInput from './VideoInput';
-import AccountSettings from './AccountSettings';
+import PasswordField from './PasswordField';
 import Properties from './Properties';
 import Enquiries from './Enquiries';
-import WebsiteEditor from './WebsiteEditor';
 import Link from 'next/link';
 import styles from './admin-bar.module.css';
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { F } from '@/lib/fields';
-const TABS = ['dashboard', 'properties', 'leads', 'visits', 'content', 'settings'];
+const TABS = ['dashboard', 'properties', 'leads', 'visits'];
 const call = async (url, method, body) => {
   const r = await fetch(url, { method, body: body && JSON.stringify(body) });
   const j = await r.json().catch(() => null);
@@ -32,7 +31,7 @@ export default function AdminPage() {
     return () => desktop.removeEventListener('change', closeDrawer);
   }, []);
   const [data, setData] = useState(null), [tab, setTab] = useState('dashboard'), [edit, setEdit] = useState(null), [q, setQ] = useState(''), [err, setErr] = useState('');
-  const load = () => Promise.all(Object.keys(F).map(async k => [k, await call('/api/admin/' + k)])).then(x => setData(Object.fromEntries(x))).catch(e => { setData(false); setErr(e.message); });
+  const load = () => Promise.all(TABS.slice(1).map(async k => [k, await call('/api/admin/' + k)])).then(x => setData(Object.fromEntries(x))).catch(e => { setData(false); setErr(e.message); });
   useEffect(() => { load(); }, []);
   const run = async fn => { try { setErr(''); await fn(); } catch (e) { setErr(e.message); } };
 
@@ -53,7 +52,7 @@ export default function AdminPage() {
       </div>
     </nav>
     <form className="wrap narrow form" onSubmit={e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); run(async () => { await call('/api/auth', 'POST', d); await load(); }); }}>
-      <h1>Admin login</h1><input name="email" type="email" placeholder="Email" required /><input name="password" type="password" placeholder="Password" required />
+      <h1>Admin login</h1><input name="email" type="email" placeholder="Email" required /><PasswordField name="password" autoComplete="current-password" placeholder="Password" required />
       <button className="btn">Log in</button><p role="status">{err}</p>
     </form></>);
 
@@ -107,7 +106,7 @@ export default function AdminPage() {
             setErr('');
             drawer.current.close();
             window.scrollTo(0, 0);
-          }}>{t === 'leads' ? 'Enquiries' : t === 'content' ? 'Website' : label(t)}</button>)}
+          }}>{t === 'leads' ? 'Enquiries' : label(t)}</button>)}
       </div>
       <div className={styles.actions}>
         <Link href="/">← Back to public site</Link>
@@ -140,13 +139,8 @@ export default function AdminPage() {
       </dialog>
       <div className="admin">
       <p role="status">{err}</p>
-      {tab === 'content' && <WebsiteEditor saved={data.content[0]} onSave={async changes => {
-        const saved = await call('/api/admin/content', 'POST', changes);
-        setData(current => current ? { ...current, content: [saved] } : current);
-      }} />}
       {tab === 'dashboard' && <><div className="grid">{stats.map(([k, v]) => <motion.div className="why" key={k} whileHover={{ y: -4 }}><h2>{v}</h2><p>{k}</p></motion.div>)}</div>
         <h3>Recent activity</h3>{recent.map(r => <p key={r._id}>{r.k}: {r.title || r.name}, {r.status} ({new Date(r.updatedAt).toLocaleDateString('en-IN')})</p>)}</>}
-      {tab === 'settings' && <AccountSettings call={call} />}
       {tab === 'leads' && <Enquiries leads={L} call={call} open={open}
         update={apply => setData(current => current ? { ...current, leads: apply(current.leads) } : current)} />}
       {!edit && tab === 'properties' && <Properties properties={P} query={q} search={setQ} open={open} save={save}

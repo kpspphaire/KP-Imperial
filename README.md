@@ -25,7 +25,6 @@ KP Imperial helps buyers compare homes, shops and offices by location, budget an
 | Property search | Filter listings by project, location, category and budget. Explore related properties when there’s no exact match. |
 | Listing management | Create drafts, upload photos and videos, preview listings and publish them. |
 | Enquiries and visits | Review customer messages, check requested visit dates, update statuses and follow up by phone or WhatsApp. |
-| Website editor | Update page copy, logos, contact details and SEO text from the admin panel. |
 
 **Built with** Next.js 15 · React 19 · MongoDB · Mongoose · Framer Motion
 
@@ -60,7 +59,7 @@ The production domain is defined in [`lib/siteUrl.js`](./lib/siteUrl.js). It sup
 npm run dev
 ```
 
-Open the [local website](http://localhost:3000) or [admin panel](http://localhost:3000/admin). On first sign-in, the app creates the admin account if none exists. For an existing account, change the login email or password under **Admin → Settings**.
+Open the [local website](http://localhost:3000) or [admin panel](http://localhost:3000/admin). On first sign-in, the app creates the admin account if none exists.
 
 <details>
   <summary><strong>Optional · Add sample listings</strong></summary>

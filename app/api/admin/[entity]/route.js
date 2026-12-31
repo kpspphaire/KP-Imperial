@@ -1,10 +1,8 @@
-import { defaults, fieldError } from '@/lib/siteContent';
-import { revalidatePath } from 'next/cache';
 import { db, M } from '@/lib/db';
 import { isAdmin, deny } from '@/lib/auth';
 async function model(params) {
   const { entity } = await params;
-  if (!Object.hasOwn(M, entity)) return null;
+  if (!['properties', 'leads', 'visits'].includes(entity)) return null;
   await db();
   return M[entity];
 }
@@ -35,22 +33,6 @@ async function saveRecord(req, { params }) {
   const m = await model(params);
   if (!m) return Response.json({ error: 'Not found' }, { status: 404 });
   const { _id, createdAt, updatedAt, __v, ...d } = await req.json();
-  if (m === M.content) {
-    const changes = {};
-    for (const [key, value] of Object.entries(d)) {
-      if (!Object.hasOwn(defaults, key)) continue;
-      const text = key === 'heroImage' && Array.isArray(value) ? value[0] : value;
-      const error = fieldError(key, text);
-      if (error) return Response.json({ error: key + ' — ' + error }, { status: 400 });
-      changes[key] = key === 'heroImage' ? [text.trim()] : text.trim();
-    }
-    if (!Object.keys(changes).length) return Response.json({ error: 'No changes' }, { status: 400 });
-    const saved = await m.findOneAndUpdate({}, { $set: changes }, {
-      new: true, upsert: true, sort: { createdAt: -1 },
-    });
-    revalidatePath('/', 'layout');
-    return Response.json(saved);
-  }
   if (m === M.properties) {
     if (!d.title) return Response.json({ error: 'Title is required' }, { status: 400 });
     d.propertyId ||= 'KPI-' + Date.now().toString(36).toUpperCase();
